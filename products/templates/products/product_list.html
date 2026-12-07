@@ -1,6 +1,30 @@
-<h1>Products</h1>
-<ul>
-    {% for p in products %}
-        <li>{{ p.name }} - ${{ p.price }} - Stock: {{ p.stock }}</li>
-    {% endfor %}
-</ul>
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+<body>
+    <h1>Products</h1>
+    <ul class="product-list">
+        {% for p in products %}
+            <li class="product-card">
+                <!-- <span class="product-id">#{{ p.id }}</span>
+                <span class="product-name">{{ p.name }}</span>
+                <span class="product-price">${{ p.price }}</span>
+                <span class="product-stock">Stock: {{ p.stock }}</span> -->
+
+                <a href="{% url 'product_details' p.id %}">
+                    <span class="product-id">#{{ p.id }}</span>
+                    <span class="product-name">{{ p.name }}</span>
+                    <span class="product-price">${{ p.price }}</span>
+                    <span class="product-stock">Stock: {{ p.stock }}</span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+</body>
+</html>

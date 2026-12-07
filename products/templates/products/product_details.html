@@ -1,0 +1,28 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ data.name }} — Product Details</title>
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+<body>
+    <div class="product-detail-card">
+        <div class="card-header">
+            <span class="product-id">ID: #{{ data.id }}</span>
+            <h1 class="product-name">{{ data.name }}</h1>
+        </div>
+        <div class="card-body">
+            <div class="info-pill price-pill">
+                <span class="label">Price</span>
+                <span class="value">${{ data.price }}</span>
+            </div>
+            <div class="info-pill stock-pill">
+                <span class="label">Stock</span>
+                <span class="value">{{ data.stock }}</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
