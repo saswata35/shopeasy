@@ -17,7 +17,7 @@
                 <span class="product-price">${{ p.price }}</span>
                 <span class="product-stock">Stock: {{ p.stock }}</span> -->
 
-                <a href="{% url 'product_details' p.id %}">
+                <a href="{% url 'products:details' p.id %}">
                     <span class="product-id">#{{ p.id }}</span>
                     <span class="product-name">{{ p.name }}</span>
                     <span class="product-price">${{ p.price }}</span>

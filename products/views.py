@@ -1,7 +1,12 @@
-from django.shortcuts import render
-from django.http.response import Http404
-from django.urls import reverse
-from products.models import Product
+import json
+from django.shortcuts import render, redirect
+# from django.http.response import Http404
+# from django.urls import reverse
+from django.http.request import HttpRequest
+from django.http.response import JsonResponse
+from django.views.decorators.http import require_GET, require_POST, require_http_methods
+from django.views.decorators.csrf import csrf_exempt
+# from products.models import Product
 
 # Create your views here.
 
@@ -71,11 +76,45 @@ temp_data = [
     },
 
 ]
-def product_list(request):
+
+# @require_GET
+# @require_POST
+@csrf_exempt
+@require_http_methods(["GET","POST"])
+def product_list(request: HttpRequest):
+
+    if request.method == "POST":
+        # TODO : add a temp data to the temp_data list
+        # but this data should be coming from POST JSON Body
+        try:
+            body = json.loads(request.body)
+        except json.JSONDecodeError:
+            return JsonResponse({"error": "Invalid JSON body"}, status=400)
+
+        name = body.get("name")
+        price = body.get("price")
+        stock = body.get("stock")
+
+        if not name or price is None or stock is None:
+            return JsonResponse(
+                {"error": "Missing required fields: name, price, stock"},
+                status=400,
+            )
+
+        next_id = max((item["id"] for item in temp_data), default=0) + 1
+        new_product = {
+            "id": next_id,
+            "name": name,
+            "price": float(price),
+            "stock": int(stock),
+        }
+        temp_data.append(new_product)
+
+        return JsonResponse(new_product, status=201)
     # data = Product.objects.all()
 
-    url = reverse("product_details", kwargs={"pk": 7})
-    print(url)
+    # url = reverse("products:details", kwargs={"pk": 7})
+    # print(url)
     
     # context = {
     #    "products": data,
@@ -83,12 +122,25 @@ def product_list(request):
 
     # SELECT * FROM products;
 
+    data = temp_data[:]
+
+    max_price = request.GET.get("max_price")
+
+    if max_price:
+        for pr in temp_data:
+            # if i["price"] >= max_price:
+                # data.append(i)
+              if int(pr["price"]) > int(max_price):
+                data.remove(pr)
+
     return render(
         request,
         "products/product_list.html",
         #context
-        {"products": temp_data},
+        # {"products": temp_data},
+        {"products": data},
         )
+
 def product_details(request,pk):
     data = {}
     for i in temp_data:
@@ -96,9 +148,28 @@ def product_details(request,pk):
             data = i
             break
     if not data:
-       return Http404(f"Product with id {pk} does not exist")
+       # print("empty data")
+       # return Http404(f"Product with id {pk} does not exist")
+       return redirect("products:list")
     return render(
         request,
         "products/product_details.html",
         {"data": data}
     )
+def product_json(request,pk : int):
+    data = {}
+    for i in temp_data:
+        if i["id"] == pk:
+            data = i
+            break
+
+    if not data:
+        return JsonResponse({
+            "error": f"Product with id '{pk}' does not exist", "status code":404,
+        }, status=404)
+    return JsonResponse({
+        "id" : data["id"],
+        "name" : data["name"],
+        "price" : data["price"],
+        "stock" : data["stock"]
+    })
