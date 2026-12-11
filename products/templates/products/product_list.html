@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Products</title>
-    <link rel="stylesheet" href="{% static 'styles.css' %}">
+    <link rel="stylesheet" href="{% static 'styles.css' %}?v=2">
 </head>
 <body>
     <h1>Products</h1>
@@ -40,7 +40,6 @@
         <div class="api-controls">
             <input type="number" id="api-pk-input" min="1" value="1" placeholder="ID">
             <button type="button" onclick="loadProductApi()">Fetch /products/api/&lt;id&gt;/</button>
-            <button type="button" onclick="loadSearchApi()">Test /products/search/?q=...</button>
             <button type="button" onclick="load404Page()">Test 404 (/products/999/)</button>
         </div>
         <pre id="api-output" class="api-output">Click a button above to test the API or 404 response.</pre>
