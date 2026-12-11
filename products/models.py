@@ -1,13 +1,73 @@
 from django.db import models
+# from django.db.models import Q
 
 # Create your models here.
+# class enum:
+#     PENDING = "pending"
+#     SUCCESS = "success"
 
-class Product(models.Model):
-    name = models.CharField(max_length=120)
-    price = models.DecimalField(max_digits=10, decimal_places=2)
-    stock = models.IntegerField(default=0)   
+# enum.PENDING
+
+class Category(models.Model):
+
+    # Single -> category
+
+    # Plural -> categories
+
+    name = models.CharField(max_length=80, unique=True)
+
+    # ID : 326
+
+    # Name : Home Essentials
+
+    # Slug : home-essentials
+
+# https://shopeasy.com/c/326
+
+# https://shopeasy.com/c/home-essentials
+
+    slug = models.SlugField(unique=True)
+
+    class Meta:
+        verbose_name_plural = "categories"
+        ordering = ["name"]
 
     # def __str__(self):
     #     return self.name
+class Product(models.Model):
 
-Product.objects.all().filter(stock__gt=0, stock__lt=50, stock=0)
+    # Single -> product
+
+    # Plural -> products
+
+    category = models.ForeignKey(
+        Category, 
+        # on_delete=models.CASCADE, 
+        # on_delete = models.SET_DEFAULT,
+        on_delete = models.PROTECT,
+        # default="others",
+        related_name="products",
+    )
+   
+    name = models.CharField(max_length=120)
+   
+    description = models.TextField(blank=True)
+   
+    price = models.DecimalField(max_digits=10, decimal_places=2)
+   
+    stock = models.PositiveIntegerField(default=0)   
+   
+    is_active = models.BooleanField(default=True)
+   
+    created_at = models.DateTimeField(auto_now_add=True)
+   
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["name"]
+        
+   
+    # def __str__(self):
+    #     return self.name
+
+# Product.objects.all().filter(stock__gt=0, stock__lt=50, stock=0)

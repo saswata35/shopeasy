@@ -9,6 +9,10 @@
 </head>
 <body>
     <h1>Products</h1>
+    <form method="get" action="{% url 'products:search' %}" class="search-form">
+        <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search products...">
+        <button type="submit">Search</button>
+    </form>
     <ul class="product-list">
         {% for p in products %}
             <li class="product-card">
@@ -26,5 +30,44 @@
             </li>
         {% endfor %}
     </ul>
+
+    <section class="api-panel">
+        <h2>Product JSON API</h2>
+        <div class="api-controls">
+            <input type="number" id="api-pk-input" min="1" value="1" placeholder="ID">
+            <button type="button" onclick="loadProductApi()">Fetch /products/api/&lt;id&gt;/</button>
+            <button type="button" onclick="loadSearchApi()">Test /products/search/?q=...</button>
+        </div>
+        <pre id="api-output" class="api-output">Click "Fetch" to load JSON from /products/api/&lt;id&gt;/</pre>
+    </section>
+
+    <script>
+        async function loadProductApi() {
+            const pk = document.getElementById("api-pk-input").value || 1;
+            const output = document.getElementById("api-output");
+            output.textContent = "Loading...";
+            try {
+                const res = await fetch(`/products/api/${pk}/`);
+                const data = await res.json();
+                output.textContent = JSON.stringify(data, null, 2);
+            } catch (err) {
+                output.textContent = "Error fetching API: " + err.message;
+            }
+        }
+
+        async function loadSearchApi() {
+            const qInput = document.querySelector('.search-form input[name="q"]');
+            const q = qInput ? qInput.value : "pen";
+            const output = document.getElementById("api-output");
+            output.textContent = "Loading...";
+            try {
+                const res = await fetch(`/products/search/?q=${encodeURIComponent(q)}`);
+                const text = await res.text();
+                output.textContent = text;
+            } catch (err) {
+                output.textContent = "Error fetching search: " + err.message;
+            }
+        }
+    </script>
 </body>
 </html>

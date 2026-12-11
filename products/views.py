@@ -1,6 +1,6 @@
 import json
 from django.shortcuts import render, redirect
-# from django.http.response import Http404
+from django.http.response import Http404, HttpResponse
 # from django.urls import reverse
 from django.http.request import HttpRequest
 from django.http.response import JsonResponse
@@ -141,6 +141,23 @@ def product_list(request: HttpRequest):
         {"products": data},
         )
 
+def product_search(request: HttpRequest):
+    q = request.GET.get("q", "")
+    if not q:
+        raise Http404("Please provide a search query.")
+    
+    try:
+        query = q.strip()
+        data = next((x for x in temp_data if x["name"].casefold() == query.casefold()))
+
+    except Exception as e:
+        raise Http404(f"Product with name '{q}' is not found.") 
+
+    return render(
+        request,
+        "products/product_details.html",
+        {"data": data}
+    )
 def product_details(request,pk):
     data = {}
     for i in temp_data:
@@ -150,7 +167,8 @@ def product_details(request,pk):
     if not data:
        # print("empty data")
        # return Http404(f"Product with id {pk} does not exist")
-       return redirect("products:list")
+       # return redirect("products:list")
+       raise Http404(f"Product with ID '{pk}' is not found.")
     return render(
         request,
         "products/product_details.html",
