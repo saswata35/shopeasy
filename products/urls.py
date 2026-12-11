@@ -24,6 +24,10 @@ path("<int:pk>/", views.product_details, name="details"),
 
 path("api/<int:pk>/",views.product_json, name="json"),
 
+path("404-test/", views.trigger_404_page, name="404_test"),
+
+path("404-preview/", views.preview_404_page, name="404_preview"),
+
 # path("<int:id>/<str:status>", views.product_details, name="product-details"),
 
 ]

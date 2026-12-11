@@ -191,3 +191,12 @@ def product_json(request,pk : int):
         "price" : data["price"],
         "stock" : data["stock"]
     })
+
+def trigger_404_page(request):
+    # Option A: raises Http404 so Django's 404 handler renders templates/404.html
+    # (Requires DEBUG = False in settings.py)
+    raise Http404("Requested item not found")
+
+def preview_404_page(request):
+    # Option B: renders 404.html directly even if DEBUG = True
+    return render(request, "404.html", status=404)
