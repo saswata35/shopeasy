@@ -32,8 +32,8 @@ class Category(models.Model):
         verbose_name_plural = "categories"
         ordering = ["name"]
 
-    # def __str__(self):
-    #     return self.name
+    def __str__(self):
+        return self.name
 class Product(models.Model):
 
     # Single -> product
@@ -48,6 +48,13 @@ class Product(models.Model):
         # default="others",
         related_name="products",
     )
+
+    # SE -> ShopEasy
+
+    # SE-STRY-141216-0001
+    # SE-ABCD-DDMMYY-XXXXX
+
+    sku = models.CharField(max_length=25, null=True)
    
     name = models.CharField(max_length=120)
    
@@ -67,7 +74,7 @@ class Product(models.Model):
         ordering = ["name"]
         
    
-    # def __str__(self):
-    #     return self.name
+    def __str__(self):
+        return self.name
 
 # Product.objects.all().filter(stock__gt=0, stock__lt=50, stock=0)

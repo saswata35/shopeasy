@@ -85,8 +85,8 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'shopeasy_django_1_system',
-        'USER': 'saswata',
+        'NAME': 'shopeasy_django',
+        'USER': 'postgres',
         'PASSWORD': 'Ronti@2001',
         'HOST': 'localhost',
         'PORT': '5432',
