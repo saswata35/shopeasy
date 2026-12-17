@@ -1,91 +1,22 @@
+from decimal import Decimal, InvalidOperation
 import json
-from django.shortcuts import render, redirect
-from django.http.response import Http404, HttpResponse
-# from django.urls import reverse
+from django.shortcuts import render
+from django.http.response import Http404
 from django.http.request import HttpRequest
 from django.http.response import JsonResponse
-from django.views.decorators.http import require_GET, require_POST, require_http_methods
+from django.views.decorators.http import require_http_methods
 from django.views.decorators.csrf import csrf_exempt
-# from products.models import Product
+from products.models import Category, Product
 
-# Create your views here.
 
-temp_data = [
-    {
-            "id": 1,
-            "name": "Pen",
-            "price" : 23.45,
-            "stock" : 34
+class NotFound(Exception):
+    pass
 
-    },
-    {
-            "id": 2,
-            "name": "Pencil",
-            "price" : 15.99,
-            "stock" : 50
-    
-    },
-    {
-            "id": 3,
-            "name": "Notebook",
-            "price" : 12.50,
-            "stock" : 20
-        
-    },
-    {
-            "id": 4,
-            "name": "Bottle",
-            "price" : 25.55,
-            "stock" : 30
-        
-    },
-    {
-            "id": 5,
-            "name": "Foil",
-            "price" : 47.35,
-            "stock" : 38
-        
-    },
-    {
-            "id": 6,
-            "name": "Ruler",
-            "price" : 66.90,
-            "stock" : 42
-        
-    },
-    {
-            "id": 7,
-            "name": "Tape",
-            "price" : 48.80,
-            "stock" : 46
-        
-    },
-    {
-            "id": 8,
-            "name": "Paper",
-            "price" : 50.55,
-            "stock" : 24
-        
-    },
-    {
-            "id": 9,
-            "name": "Erasers",
-            "price" : 70.25,
-            "stock" : 45
-        
-    },
 
-]
-
-# @require_GET
-# @require_POST
 @csrf_exempt
-@require_http_methods(["GET","POST"])
+@require_http_methods(["GET", "POST"])
 def product_list(request: HttpRequest):
-
     if request.method == "POST":
-        # TODO : add a temp data to the temp_data list
-        # but this data should be coming from POST JSON Body
         try:
             body = json.loads(request.body)
         except json.JSONDecodeError:
@@ -94,108 +25,120 @@ def product_list(request: HttpRequest):
         name = body.get("name")
         price = body.get("price")
         stock = body.get("stock")
+        sku = body.get("sku")
+        category_id = body.get("category_id")
 
-        if not name or price is None or stock is None:
+        if not name or price is None or stock is None or not sku or category_id is None:
             return JsonResponse(
-                {"error": "Missing required fields: name, price, stock"},
+                {"error": "Missing required fields: name, price, stock, sku, category_id"},
                 status=400,
             )
 
-        next_id = max((item["id"] for item in temp_data), default=0) + 1
-        new_product = {
-            "id": next_id,
-            "name": name,
-            "price": float(price),
-            "stock": int(stock),
-        }
-        temp_data.append(new_product)
+        try:
+            price_val = Decimal(str(price))
+            stock_val = int(stock)
+        except (InvalidOperation, ValueError):
+            return JsonResponse({"error": "Invalid price or stock value"}, status=400)
 
-        return JsonResponse(new_product, status=201)
-    # data = Product.objects.all()
+        try:
+            category = Category.objects.get(pk=category_id)
+        except Category.DoesNotExist:
+            return JsonResponse({"error": "Category not found"}, status=404)
 
-    # url = reverse("products:details", kwargs={"pk": 7})
-    # print(url)
-    
-    # context = {
-    #    "products": data,
-    # }
+        new_product = Product.objects.create(
+            name=name,
+            price=price_val,
+            stock=stock_val,
+            sku=sku,
+            category=category,
+        )
 
-    # SELECT * FROM products;
+        return JsonResponse(
+            {
+                "id": new_product.id,
+                "name": new_product.name,
+                "price": str(new_product.price),
+                "stock": new_product.stock,
+                "sku": new_product.sku,
+                "category_id": new_product.category_id,
+            },
+            status=201,
+        )
 
-    data = temp_data[:]
-
+    qs = Product.objects.all()
     max_price = request.GET.get("max_price")
-
     if max_price:
-        for pr in temp_data:
-            # if i["price"] >= max_price:
-                # data.append(i)
-              if int(pr["price"]) > int(max_price):
-                data.remove(pr)
+        try:
+            qs = qs.filter(price__lte=Decimal(max_price))
+        except InvalidOperation:
+            pass
 
     return render(
         request,
         "products/product_list.html",
-        #context
-        # {"products": temp_data},
-        {"products": data},
-        )
+        {"products": qs},
+    )
+
 
 def product_search(request: HttpRequest):
-    q = request.GET.get("q", "")
+    q = request.GET.get("q", "").strip()
     if not q:
         raise Http404("Please provide a search query.")
-    
+
+    product = Product.objects.filter(name__iexact=q).first()
+    if not product:
+        raise Http404(f"Product with name '{q}' is not found.")
+
+    return render(
+        request,
+        "products/product_details.html",
+        {"data": product},
+    )
+
+
+def product_details(request: HttpRequest, pk: int):
     try:
-        query = q.strip()
-        data = next((x for x in temp_data if x["name"].casefold() == query.casefold()))
-
-    except Exception as e:
-        raise Http404(f"Product with name '{q}' is not found.") 
+        try:
+            qs = Product.objects.get(pk=pk)
+        except Product.DoesNotExist as exc:
+            raise NotFound(f"Product with id '{pk}' does not exist.") from exc
+    except NotFound as exc:
+        raise Http404(str(exc)) from exc
 
     return render(
         request,
         "products/product_details.html",
-        {"data": data}
+        {"data": qs},
     )
-def product_details(request,pk):
-    data = {}
-    for i in temp_data:
-        if i["id"] == pk:
-            data = i
-            break
-    if not data:
-       # print("empty data")
-       # return Http404(f"Product with id {pk} does not exist")
-       # return redirect("products:list")
-       raise Http404(f"Product with ID '{pk}' is not found.")
-    return render(
-        request,
-        "products/product_details.html",
-        {"data": data}
-    )
-def product_json(request,pk : int):
-    data = {}
-    for i in temp_data:
-        if i["id"] == pk:
-            data = i
-            break
 
-    if not data:
-        return JsonResponse({
-            "error": f"Product with id '{pk}' does not exist", "status code":404,
-        }, status=404)
-    return JsonResponse({
-        "id" : data["id"],
-        "name" : data["name"],
-        "price" : data["price"],
-        "stock" : data["stock"]
-    })
+
+def product_json(request: HttpRequest, pk: int):
+    try:
+        data = Product.objects.get(pk=pk)
+    except Product.DoesNotExist:
+        return JsonResponse(
+            {
+                "error": f"Product with id '{pk}' does not exist",
+                "status code": 404,
+            },
+            status=404,
+        )
+
+    return JsonResponse(
+        {
+            "id": data.id,
+            "name": data.name,
+            "price": str(data.price),
+            "stock": data.stock,
+        }
+    )
+
 
 def trigger_404_page(request):
     # Option A: raises Http404 so Django's 404 handler renders templates/404.html
     # (Requires DEBUG = False in settings.py)
     raise Http404("Requested item not found")
+
 
 def preview_404_page(request):
     # Option B: renders 404.html directly even if DEBUG = True

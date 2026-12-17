@@ -1,5 +1,5 @@
 from django.db import models
-# from django.db.models import Q
+from django.db.models import Q
 
 # Create your models here.
 # class enum:
@@ -54,7 +54,7 @@ class Product(models.Model):
     # SE-STRY-141216-0001
     # SE-ABCD-DDMMYY-XXXXX
 
-    sku = models.CharField(max_length=25, null=True)
+    sku = models.CharField(max_length=25, unique=True)
    
     name = models.CharField(max_length=120)
    
@@ -72,6 +72,13 @@ class Product(models.Model):
 
     class Meta:
         ordering = ["name"]
+
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(price__gte=0),
+                name="product_price_gte_0",
+            )
+        ]
         
    
     def __str__(self):
