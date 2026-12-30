@@ -85,3 +85,9 @@ class Product(models.Model):
         return self.name
 
 # Product.objects.all().filter(stock__gt=0, stock__lt=50, stock=0)
+
+# Product.objects.filters(price_lt=20, stock_gt=300)
+
+# Product.objects.filter(Q(price_lt=20) | Q(stock_gt=300)) - TILDE
+
+# Product.objects.filter(Q(is_active=True) & ~Q(stock=0)) # AND NOT
