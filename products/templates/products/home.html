@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Products</title>
-    <link rel="stylesheet" href="{% static 'styles.css' %}?v=3">
+    <link rel="stylesheet" href="{% static 'styles.css' %}?v=4">
 
 </head>
 <body>
@@ -56,11 +56,12 @@
         {% endif %}
     </nav>
 -->
-<div>
-    <a href = "{% url 'products:list' %}?page={{ page.prev }}">Previous</a>
-    <a href = "{% url 'products:list' %}">Home</a>
-    <a href = "{% url 'products:list' %}?page={{ page.next }}">Next</a>
-</div>
+    <nav class="pagination" aria-label="Pagination">
+        <a href="{% url 'products:list' %}?page={{ page.prev }}" class="page-btn page-prev">← Previous</a>
+        <a href="{% url 'products:list' %}" class="page-btn page-home">Home</a>
+        <a href="{% url 'products:list' %}?page={{ page.next }}" class="page-btn page-next">Next →</a>
+    </nav>
+
     <section class="api-panel">
         <h2>Product JSON API</h2>
         <div class="api-controls">
